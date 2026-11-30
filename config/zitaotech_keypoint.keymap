@@ -13,6 +13,8 @@
 #include <dt-bindings/zmk/backlight.h>
 #include <dt-bindings/zmk/ext_power.h>
 #include <dt-bindings/zmk/rgb.h>
+#include <input/processors.dtsi>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
  
 #define LOWER 1
 #define RAISE 2
@@ -132,4 +134,24 @@
         };
 
     };
+};
+
+&pointer_accel {
+    input-type = <INPUT_EV_REL>;
+    min-factor = <800>;
+    max-factor = <3500>;
+    speed-threshold = <1000>;
+    speed-max = <4000>;
+    acceleration-exponent = <2>;
+    track-remainders;
+};
+
+&bbtrackpad_listener {
+    input-processors =
+        <&zip_temp_layer 3 600>,
+        <&ip_behaviors0>,
+        <&ip_behaviors1>,
+        <&ip_behaviors2>,
+        <&ip_behaviors3>,
+        <&pointer_accel>;
 };
