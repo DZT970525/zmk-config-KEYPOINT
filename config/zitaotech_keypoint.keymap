@@ -13,10 +13,7 @@
 #include <dt-bindings/zmk/backlight.h>
 #include <dt-bindings/zmk/ext_power.h>
 #include <dt-bindings/zmk/rgb.h>
-#include <input/processors.dtsi>
-#include <behaviors/input_gestures_accel.dtsi>
-#include <zephyr/dt-bindings/input/input-event-codes.h>
- 
+
 #define LOWER 1
 #define RAISE 2
 #define MOUSE 3
@@ -135,50 +132,4 @@
         };
 
     };
-};
-
-&pointer_accel {
-    input-type = <INPUT_EV_REL>;
-    min-factor = <800>;
-    max-factor = <3500>;
-    speed-threshold = <1000>;
-    speed-max = <4000>;
-    acceleration-exponent = <2>;
-    track-remainders;
-};
-
-/ {
-    input_processors {
-        trackpoint_accel: trackpoint_accel {
-            compatible = "zmk,input-processor-pointer-accel";
-            #input-processor-cells = <0>;
-            input-type = <INPUT_EV_REL>;
-            min-factor = <600>;          // 0.6x speed for fine nudge control
-            max-factor = <2000>;         // 2.0x max speed under heavy push
-            speed-threshold = <800>;     // Threshold where ramp-up starts
-            speed-max = <3000>;          // Push speed where max-factor caps out
-            acceleration-exponent = <1>; // Linear (1) feels much more predictable on a stick than quadratic (2)
-            track-remainders;
-        };
-    };
-};
-
-&bbtrackpad_listener {
-    input-processors =
-        <&zip_temp_layer 3 600>,
-        <&ip_behaviors0>,
-        <&ip_behaviors1>,
-        <&ip_behaviors2>,
-        <&ip_behaviors3>,
-        <&pointer_accel>;
-};
-
-&trackpoint_listener {
-    input-processors =
-        <&zip_temp_layer 3 600>,
-        <&ip_behaviors0>,
-        <&ip_behaviors1>,
-        <&ip_behaviors2>,
-        <&ip_behaviors3>,
-        <&trackpoint_accel>;
 };

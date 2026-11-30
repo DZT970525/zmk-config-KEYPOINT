@@ -8,6 +8,7 @@
 #include "zitaotech_keypoint.dtsi"
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 #include <dt-bindings/zmk/keys.h>
+#include <behaviors/input_gestures_accel.dtsi>
 
 #define MOUSE_LAYER_ID 3
 
@@ -46,6 +47,18 @@
             type = <INPUT_EV_KEY>;
             codes = <INPUT_BTN_3>;
             bindings = <&kp UP>;
+        };
+        
+        trackpoint_accel: trackpoint_accel {
+            compatible = "zmk,input-processor-acceleration";
+            #input-processor-cells = <0>;
+            input-type = <INPUT_EV_REL>;
+            min-factor = <600>;          // Extra damping for steady micro-aiming
+            max-factor = <2400>;         // Controlled top speed without overshoot
+            speed-threshold = <600>;     // Starts ramping early under light pressure
+            speed-max = <3000>;          // Reaches full speed smoothly
+            acceleration-exponent = <1>; // Linear curve suited for pressure sticks
+            track-remainders;
         };
     };
 };
@@ -191,6 +204,16 @@
     };
 };
 
+&pointer_accel {
+    input-type = <INPUT_EV_REL>;
+    min-factor = <800>;
+    max-factor = <3500>;
+    speed-threshold = <1000>;
+    speed-max = <4000>;
+    acceleration-exponent = <2>;
+    track-remainders;
+};
+
 &trackpoint_listener {
     status = "okay";
     input-processors =
@@ -198,8 +221,10 @@
         <&ip_behaviors0>,
         <&ip_behaviors1>,
         <&ip_behaviors2>,
-        <&ip_behaviors3>;
+        <&ip_behaviors3>,
+        <&pointer_accel>;
 };
+
 
 /*&trackpoint_listener {
     status = "okay";
